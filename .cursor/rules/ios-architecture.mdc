@@ -1,0 +1,48 @@
+---
+description: Technical architecture, tech stack, patterns, and data flow for the iOS app.
+alwaysApply: true
+---
+
+# iOS Architecture
+
+## App Name
+**Average Athlete** — Xcode project is at `Average Athlete/Average Athlete.xcodeproj`
+
+## Tech Stack
+- **Language**: Swift 6
+- **UI**: SwiftUI with Liquid Glass (iOS 26 design language)
+- **Min Target**: iOS 26.0
+- **Health Data**: HealthKit framework (read-only)
+- **Local Storage**: SwiftData (`@Model` macro)
+- **AI Backend**: Remote LLM API call — abstracted behind a protocol so the provider is swappable
+- **Networking**: async/await with URLSession
+- **Notifications**: UserNotifications framework
+
+## Architecture: Repository Pattern + @Observable
+
+### Layers (top to bottom)
+1. **Views** — SwiftUI structs. Declarative, no logic. Read from @Observable ViewModels.
+2. **ViewModels** — `@Observable` final classes. Own presentation logic. Call Repositories.
+3. **Repositories** — Protocols abstracting data access. Each repository coordinates one data domain.
+4. **Services** — Concrete implementations behind repository protocols (HealthKit, SwiftData, LLM API).
+
+### Key Repositories
+- `HealthRepository` — abstracts HealthKit queries. Returns domain models, not HK types.
+- `UserRepository` — abstracts SwiftData read/write for UserProfile, TrainingSplit.
+- `AIRepository` — abstracts LLM calls. Takes structured input, returns domain models.
+- `BriefingRepository` — orchestrates Health + User + AI to produce a DailyBriefing.
+
+### Why Repository Pattern
+- HealthKit, SwiftData, and LLM are all complex dependencies. Repositories keep them testable and swappable.
+- ViewModels never touch HealthKit or SwiftData directly.
+- If we swap the LLM provider (Gemini → GPT-4o → local model), only the concrete AIService changes.
+
+## Data Flow
+1. `HealthRepository` queries overnight Apple Watch data → produces domain health model
+2. `BriefingRepository` combines health data + user's split + profile → sends to `AIRepository`
+3. `AIRepository` calls LLM → returns structured briefing
+4. ViewModel receives briefing → View updates tiles and surfaces alerts
+5. User chat messages → ViewModel → `AIRepository` with full context (profile, split, recent health data, history)
+
+## Key Principle
+Build UI first with hardcoded dummy data. Get the screen looking and feeling right. Then wire up HealthKit. Then wire up AI. This prevents the AI from hallucinating architecture and keeps each phase testable.

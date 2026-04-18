@@ -1,0 +1,38 @@
+---
+description: The app's visual identity — personality, emotional quality, and design direction. Shapes every visual decision.
+alwaysApply: true
+---
+
+# Design Identity — Average Athlete
+
+## Personality
+Average Athlete is an **intelligent instrument for serious gym-goers**. It is not a motivational fitness app. It is not gamified. It is not trying to pump anyone up. It is a calm, confident, data-forward brain that earns trust through precision.
+
+## Emotional Quality
+- **Calm intelligence** — the UI recedes so the data speaks. No visual noise competing for attention.
+- **Quiet confidence** — the AI's suggestions feel authoritative, not eager. The design reflects this: understated, not flashy.
+- **Earned trust** — health data is sensitive. The design must feel secure, precise, and mature.
+- **Useful density** — the user checks this app once or twice a day. Every pixel on the home screen must be worth their time.
+
+## Design Direction
+Primary: **Sophistication & Trust** — cool tones, layered depth, premium feel.
+Secondary: **Precision** — data-forward, every number matters, tight but breathable.
+
+## Reference Points
+- Whoop: dark, minimal, data density, no decorative UI
+- Oura: refined typography, single-accent color identity, data-forward
+- Apple Health: system design done well, semantic colors, clean cards
+- Bloomberg Terminal: information density that works (the spirit, not the aesthetic)
+
+## What This App Should NOT Feel Like
+- Generic glassmorphism demo (frosted rectangles with no identity)
+- Gamified fitness app (streaks, badges, confetti, neon gradients)
+- Overly playful or rounded (no SF Rounded, no emoji accents, no pastel palettes)
+- Marketing-first (no hero sections, no feature showcases, no onboarding carousels)
+- Chatbot wrapper (the chat is secondary to the dashboard — tiles first, chat supports)
+
+## Signature Elements
+1. **The single-screen architecture** — tiles and chat coexist, never separate
+2. **Suggestion cards** — the [Apply / Ignore] interaction is the product's defining UX moment
+3. **Recovery as the hero metric** — the recovery tile is the first thing you see, the most prominent element
+4. **AI that shows its reasoning** — every suggestion cites specific data ("HRV dropped 20%"), reflected visually by pairing metrics with recommendations

@@ -1,0 +1,49 @@
+---
+description: Complete product specification for the app. Defines what we're building, who it's for, and the core product loops.
+alwaysApply: true
+---
+
+# Product Spec — Autonomous Fitness Intelligence Layer
+
+## One-Liner
+An AI agent that reads your Apple Watch recovery data, understands your training split and diet baseline, and proactively tells you what to adjust today — so you never train wrong for how your body actually feels.
+
+## Positioning
+This is NOT a fitness app. It is a fitness brain — a logic layer that sits on top of the user's existing routine. We do not replace Hevy, MyFitnessPal, or Apple Health. We connect them and make them smarter.
+
+## Target User
+Intermediate-to-advanced gym-goers in the Apple ecosystem who already train consistently and care about optimization. They use Apple Watch and may use Hevy or similar.
+
+## Platform
+iOS only. Native SwiftUI app. No web component.
+
+## Core Product Loops
+
+### Loop 1: Setup (once, refined over time)
+User provides three things through conversation:
+1. **Goal** — text or weight target. AI translates into measurable weekly targets: calorie surplus/deficit, protein floor, progression rate.
+2. **Split** — user describes their routine (e.g., "PPL 6 days"). AI stores it, displays it, can suggest tweaks if asked.
+3. **Diet baseline** — AI asks conversationally: "Walk me through what you typically eat on a training day vs rest day." Estimates baseline intake. No food logging. No barcode scanning.
+
+### Loop 2: Daily (the core product)
+1. **Read** — pull overnight Apple Watch data (HRV, sleep quality, time in bed, resting HR, calorie burn).
+2. **Lint** — compare recovery state against scheduled split. Flag anomalies.
+3. **Suggest** — if something's off, push notification with specific change + [Apply / Ignore].
+4. If everything is on track: confirm the user is good to go as planned.
+
+### Loop 3: Weekly (compound effect)
+End-of-week summary: anomalies caught, recovery trends, adherence estimate, progress toward goal, suggested adjustments for next week.
+
+## What We Do NOT Build
+- Food logging / barcode scanning (never)
+- Workout set/rep/weight logging (that's Hevy's job — post-MVP integration)
+- Our own workout programs (we optimize the user's existing routine)
+- Social features, leaderboards, community
+
+## Post-MVP
+- Hevy API integration for workout performance data
+- Photo-based goal setting with body composition estimation
+- Food tracker integration (MyFitnessPal / Cronometer)
+
+## The Moat
+Longitudinal context. After 3 months the AI knows recovery patterns, plateau cycles, real metabolic rate, adherence patterns, and sleep-to-performance correlations. No new app can replicate that. That's the switching cost.

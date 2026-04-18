@@ -1,0 +1,95 @@
+---
+description: How to develop this project — operating workflow, phase approach, testing strategy, and design process.
+alwaysApply: true
+---
+
+# Development Workflow
+
+## Operating Model
+Xcode handles project creation, capabilities, signing, and running on device. Cursor handles all code. Every phase is built through Cursor agent mode, referencing the rules in this directory.
+
+## Step 0: Bootstrap (one-time, manual in Xcode)
+1. Create new iOS App project (SwiftUI, Swift, SwiftData)
+2. Set bundle identifier and team
+3. Enable HealthKit capability in Signing & Capabilities
+4. Add HealthKit usage description to Info.plist
+5. Set deployment target to iOS 26.0
+6. Verify it builds and runs a blank SwiftUI app in simulator
+7. Open the project folder in Cursor
+
+This is the ONLY step that requires Xcode interaction for project config. Everything after is Cursor.
+
+## Design Phase (Phase 0a → 0b)
+
+### Phase 0a: Component Kitchen
+Before building the full screen, design each visual element individually:
+1. Start a Cursor agent chat. Say "Build Phase 0a — start with the background treatment."
+2. Cursor creates an isolated SwiftUI view with preview.
+3. Run in simulator. Approve or request tweaks.
+4. Once approved, move to the next component (see feature-breakdown for the full order).
+5. Repeat for every component: tile, chat bubble, suggestion card, typography, input bar.
+
+This is the design review loop. Each component is approved before it's used anywhere. No full-screen assembly until all pieces are confirmed.
+
+### Phase 0b: Assembly
+Once all components are approved:
+1. Say "Build Phase 0b" — Cursor assembles approved components into the home screen.
+2. Run in simulator. Check layout, spacing, scroll behavior, keyboard handling.
+3. Tweak until the full screen feels right.
+
+After Phase 0b, the app's visual identity is locked. All subsequent phases add functionality to this approved shell.
+
+## Build Phases (Phase 1–5)
+
+### How to start each phase
+Begin a Cursor agent chat. State "Build Phase [N]" — the feature-breakdown rule provides full scope and "done when" criteria. All rules are injected automatically.
+
+### How each phase works
+1. **Implement** — Cursor writes all code for the phase.
+2. **Build check** — Run `xcodebuild` from Cursor's terminal to catch compile errors:
+   ```
+   xcodebuild -scheme [SchemeName] -destination 'platform=iOS Simulator,name=iPhone 16 Pro' build
+   ```
+3. **Fix** — If build errors, Cursor reads output and fixes. Iterate until clean.
+4. **Visual/functional check** — Run on simulator or device. Return to Cursor to adjust.
+5. **Phase complete** — when "done when" criteria are met.
+
+### Phase-specific notes
+
+**Phase 1 (Onboarding)**: Needs LLM API key. Test in simulator. Consent flow must be woven into the chat conversation — not a separate form (see privacy-compliance rule).
+
+**Phase 2 (HealthKit)**: MUST test on physical device — HealthKit simulator data is limited. Pair your Apple Watch.
+
+**Phase 3 (Briefing)**: Physical device needed. All prompts to LLM must be sanitized per privacy-compliance rule (no PII, derived metrics only).
+
+**Phase 4 (Chat)**: Partial simulator testing, full context needs device.
+
+**Phase 5 (Weekly)**: Test with synthetic history first, validate with real data. Must implement data export and deletion.
+
+## What Cursor Should NOT Do
+- Do not generate Xcode project files (.xcodeproj, .pbxproj) — managed by Xcode
+- Do not guess at code signing, provisioning, or entitlements
+- Do not create files outside the project's Swift source directories
+- Do not install CocoaPods or Carthage — Swift Package Manager only
+- Do not send PII or raw HealthKit data in LLM prompts (see privacy-compliance rule)
+
+## Error Recovery
+If a build fails after Cursor changes:
+1. Read the full xcodebuild error output
+2. Fix the specific errors — don't rewrite working code
+3. Rebuild
+4. If stuck on Xcode-specific issues (signing, capabilities, plist) — flag it for manual Xcode fix
+
+## Rule Reference
+This project has 11 rules, all in `.cursor/rules/`:
+- `project-spec` — what the app is and isn't
+- `ios-architecture` — tech stack, Repository Pattern, data flow
+- `design-identity` — the app's personality, emotional quality, design direction
+- `design-system` — concrete tokens, Liquid Glass rules, component specs
+- `design-craft` — design behavior constraints, prevents generic AI output
+- `swiftui-patterns` — Swift/SwiftUI coding conventions
+- `healthkit-integration` — HealthKit data types, queries, error handling
+- `ai-behavior` — in-app AI personality, response types, prompt structure
+- `feature-breakdown` — all phases with scope and "done when" criteria
+- `privacy-compliance` — legal requirements, data handling, consent flows, prompt sanitization
+- `workflow` — this file. How to operate.

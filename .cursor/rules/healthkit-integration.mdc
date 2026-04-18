@@ -1,0 +1,47 @@
+---
+description: HealthKit data types, query patterns, permissions, and error handling.
+globs: "**/*Health*.swift"
+alwaysApply: false
+---
+
+# HealthKit Integration
+
+## Required Data Types (Read-Only)
+
+| HealthKit Type | Identifier | Purpose |
+|---|---|---|
+| Heart Rate Variability | `heartRateVariabilitySDNN` | Recovery scoring |
+| Resting Heart Rate | `restingHeartRate` | Recovery scoring |
+| Sleep Analysis | `sleepAnalysis` | Recovery scoring, anomaly detection |
+| Active Energy Burned | `activeEnergyBurned` | Daily calorie target adjustment |
+| Basal Energy Burned | `basalEnergyBurned` | TDEE calculation |
+| Heart Rate | `heartRate` | Stress detection (elevated resting HR pattern) |
+| Step Count | `stepCount` | Activity level context |
+| Workout | `workoutType()` | Detect if user trained via Apple Watch |
+
+We do NOT write to HealthKit. Read-only keeps permissions simple and user trust high.
+
+## Query Pattern
+
+### Morning Briefing Query
+On app open or scheduled briefing time, query the last 24 hours:
+- Sleep: stages + total time in bed + total time asleep
+- HRV: most recent overnight reading
+- Resting HR: most recent value
+- Active + Basal energy: yesterday's totals
+- Steps: yesterday's total
+- Workout: did the user log a workout via Apple Watch
+
+All data for a single day consolidates into one domain model (not raw HK types) via the `HealthRepository`.
+
+## Permission Strategy
+- Do NOT request all permissions at app launch
+- Request during onboarding when the AI conversationally says "Let me connect to your Apple Watch"
+- If user denies: app still works with degraded accuracy. AI acknowledges what's missing and how it affects recommendations.
+- Check `HKHealthStore.authorizationStatus(for:)` before each query
+
+## Error Handling
+- HealthKit may return nil or empty for any metric (didn't wear watch, permission denied, no data)
+- Always treat health data as optional. Never force-unwrap.
+- AI works with partial data and acknowledges gaps: "I don't have HRV from last night — I'll base recovery on sleep and resting HR."
+- Store what's available, skip what's not. Don't block the briefing on missing data.

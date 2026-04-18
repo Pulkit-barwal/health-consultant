@@ -1,0 +1,101 @@
+---
+description: Privacy-first architecture, legal compliance requirements, and data handling rules for health data.
+alwaysApply: true
+---
+
+# Privacy & Compliance
+
+This app handles sensitive health data. Privacy is not a feature — it is a constraint that shapes every architectural decision.
+
+## Applicable Laws
+
+### Apple HealthKit Rules (App Store requirement)
+- No advertising use of HealthKit data
+- No selling HealthKit data to third parties, data brokers, or resellers
+- Third-party sharing only permitted if recipient provides a health or fitness service
+- Must request per-type read permissions (never bulk-request all at once)
+- Must provide a privacy policy
+- Must declare medical device status in App Store Connect (we are NOT a medical device)
+
+### FTC Health Breach Notification Rule (US)
+We are a "vendor of personal health records." If a breach of unsecured health data occurs, we must notify affected consumers, the FTC, and (if 500+ people) media outlets.
+
+### Washington My Health My Data Act (MHMDA)
+Applies to us with NO revenue threshold. Covers biometric data, vital signs, and inferred health data.
+- Requires separate opt-in consent for collecting health data AND sharing health data (two distinct consents)
+- Requires a standalone consumer health data privacy policy (separate from general privacy policy)
+- Grants users the right to delete their health data
+- Has a private right of action — users can sue directly for violations
+
+### GDPR (if serving EU users)
+Health data is "special category" under Article 9.
+- Requires explicit consent (not implied, not bundled with other consents)
+- Must support: data access requests, data portability (export), right to erasure (delete everything)
+- Breach notification to supervisory authority within 72 hours
+- Requires Data Processing Agreement (DPA) with any third party receiving health data (including the LLM provider)
+
+### HIPAA
+Does NOT currently apply. We are direct-to-consumer, not a covered entity or business associate. Consumer fitness data (HRV, sleep, calories) from Apple Watch is generally not Protected Health Information under HIPAA. This changes if we ever partner with healthcare providers or insurers.
+
+## Privacy-First Architecture
+
+### Principle: Minimize what leaves the device
+
+Health data should stay on-device unless there is a clear reason to send it to the server. When data must leave the device (for LLM analysis), minimize and anonymize it.
+
+### Data Flow Rules
+
+**On-device (stays local):**
+- Raw HealthKit data (full resolution HRV readings, sleep stages, HR samples)
+- User profile (name, age, weight, body stats)
+- Conversation history
+- All SwiftData persistence
+
+**Sent to LLM API (anonymized, derived values only):**
+- Recovery summary: sleep hours, HRV value, resting HR (no timestamps, no device ID, no name)
+- Training context: today's scheduled split, recent adherence pattern
+- Diet context: calorie target, protein target
+- User's question (from chat)
+- NO personally identifiable information: no name, no email, no device ID, no location, no dates of birth
+
+### LLM Provider Requirements
+Before integrating any LLM provider, verify:
+- [ ] API data is NOT used for model training (opt-out or enterprise tier)
+- [ ] Provider offers a Data Processing Agreement (DPA) or equivalent
+- [ ] Provider supports data retention limits (ideally zero retention / no logging of prompts)
+- [ ] Provider's terms allow health/fitness data processing
+- [ ] Encryption in transit (TLS 1.2+ minimum)
+
+### Prompt Sanitization
+Every prompt sent to the LLM must be sanitized by the AIRepository before transmission:
+- Strip any PII (name, email, device identifiers)
+- Replace specific dates with relative references ("last night" not "March 30, 2026")
+- Send derived metrics, not raw HealthKit samples
+- Never include user's full conversation history — summarize it
+- Log what was sent (locally, for debugging) but never log on the server
+
+## Consent Flow
+
+### First Launch
+1. General privacy disclosure: what data we collect, why, and how it's used
+2. HealthKit permission request (iOS system dialog — per data type)
+3. Explicit consent for sharing derived health data with AI service (separate from HealthKit consent)
+4. Link to standalone health data privacy policy
+
+### Ongoing
+- User can revoke AI sharing consent at any time (app works in degraded mode — shows raw health data on tiles but no AI analysis)
+- User can request full data export (all SwiftData + derived health history)
+- User can request full data deletion (erase all SwiftData, clear conversation history, confirm deletion)
+
+## App Store Requirements
+- Privacy Nutrition Labels in App Store Connect must accurately reflect all data collection
+- Medical device declaration: "This app is NOT a regulated medical device"
+- Disclaimer in-app: "This app provides fitness guidance based on your data. It is not medical advice. Consult a healthcare professional for medical concerns."
+
+## What We Never Do
+- Never use health data for advertising or analytics targeting
+- Never sell or share raw health data with any third party
+- Never send PII to the LLM provider
+- Never store health data on our own servers (if we add a backend, health data stays on-device)
+- Never log health data server-side
+- Never use HealthKit data for purposes beyond fitness optimization

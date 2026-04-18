@@ -1,0 +1,48 @@
+---
+description: SwiftUI coding conventions, patterns, and Liquid Glass usage for this project.
+globs: "**/*.swift"
+alwaysApply: false
+---
+
+# SwiftUI Patterns
+
+## Architecture
+- Repository Pattern + @Observable ViewModels.
+- ViewModels are `@Observable` final classes. No `ObservableObject` + `@Published` (legacy).
+- Repositories are protocols. Concrete implementations injected via init or environment.
+- Views are small. Extract subviews into separate files when they exceed ~80 lines.
+- No business logic in Views. Views call ViewModel methods.
+
+## Naming
+- Views: `[Feature]View.swift` (e.g., `HomeView.swift`, `RecoveryTile.swift`)
+- ViewModels: `[Feature]ViewModel.swift`
+- Repositories: `[Domain]Repository.swift` (protocol) + `[Domain]RepositoryImpl.swift` (concrete)
+- Models: domain name (e.g., `HealthSnapshot.swift`, not `HealthModel.swift`)
+
+## State Management
+- `@State` for view-local state only (form fields, toggles, animation flags)
+- ViewModel injected via `.environment()` or init
+- `@Environment(\.modelContext)` for SwiftData access
+
+## Async
+- `async/await` everywhere. No Combine publishers for new code.
+- `.task {}` to trigger async work on view appearance.
+- do/catch with user-facing errors surfaced via ViewModel state.
+
+## Liquid Glass
+- Use `.glassEffect(.regular)` for tile containers
+- Use `.glassEffect(.clear.interactive())` for interactive glass elements
+- Wrap related glass elements in `GlassEffectContainer` for performance
+- Use `.buttonStyle(.glass)` and `.buttonStyle(.glassProminent)` for buttons
+- Don't layer custom gradients on top of glass — let the system render
+- Background behind glass should provide something to refract (gradient, mesh, or adaptive color)
+
+## SwiftData
+- Define models with `@Model` macro
+- SwiftData auto-saves — explicit `.save()` only when needed for immediate persistence
+- Use `@Query` in Views for simple fetches, Repository for complex operations
+
+## Dependencies
+- Minimize third-party packages. Prefer Apple frameworks.
+- Add via Swift Package Manager when external dependency is needed.
+- Acceptable: Markdown renderer for chat if needed. Avoid large frameworks that duplicate system functionality.

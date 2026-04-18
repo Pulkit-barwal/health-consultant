@@ -1,0 +1,96 @@
+---
+description: Features broken into buildable phases with clear scope boundaries and build order.
+alwaysApply: true
+---
+
+# Feature Breakdown
+
+## Phase 0a: Component Kitchen (design exploration)
+**Goal**: Build and approve each visual element in isolation before assembling anything. Each component is a standalone SwiftUI view with a preview. You approve or tweak each one individually.
+
+Build in this order:
+- [x] Background treatment — what sits behind the glass (gradient, mesh, adaptive color). This sets the tone.
+- [x] Single glass tile — Recovery tile with dummy data. Get the glass effect, corner radius, padding, and content layout right.
+- [x] Color system — `ThemePalette` + environment; kitchen **Colors** inspector.
+- [x] Chat bubble — `AIChatBubble` (glass) + `UserChatBubble` (opaque); kitchen **Bubbles** preview.
+- [x] Suggestion card — the [Apply / Ignore] card with glass buttons. This is the key interaction element.
+- [x] Typography scale — `ThemeTypography` + environment; kitchen **Type** specimen (+ optional large-type debug).
+- [x] Chat input bar — the fixed-bottom text field with glass treatment
+
+Each component is built as an isolated SwiftUI view with `.preview`. Run in simulator, approve or request changes, then move to the next.
+
+**Done when**: Every visual component is approved individually. You know exactly what the app will look like before assembly.
+
+## Phase 0b: Assembly
+**Goal**: Compose approved components into the home screen.
+- [x] Home screen layout: tiles scrollable at top, chat input fixed at bottom (`HomeDashboardView` + `safeAreaInset`)
+- [x] GlassEffectContainer wrapping the tile stack
+- [x] Chat message list with approved bubble components (`ChatThreadView` + `AIChatBubble` / `UserChatBubble`)
+- [x] Keyboard handling — scroll-to-bottom on composer focus + while typing; interactive keyboard dismiss (`scrollDismissesKeyboard`)
+- [x] Multiple tile layout — Recovery, compact readiness/fuel, **Workout** + **Nutrition** summary tiles, Suggestion (+ Trend dummy), dummy chat
+- [x] Scroll behavior and spacing between tiles (`DashboardUI` insets + bottom anchor for `ScrollViewReader`)
+
+**Done when**: Full home screen works in simulator with dummy data. All approved components are assembled. Looks and feels like the final product. No real data yet.
+
+## Phase 1: Onboarding Chat
+**Goal**: AI onboards user through conversation and stores their profile.
+- [ ] SwiftData models: UserProfile, TrainingSplit
+- [ ] AIRepository protocol + concrete implementation (single LLM provider)
+- [ ] Consent flow woven into chat: privacy disclosure → AI sharing consent (per privacy-compliance rule) — not a separate form
+- [ ] Onboarding conversation: AI asks goal → split → diet baseline
+- [ ] HealthKit permission requested contextually mid-conversation (per privacy-compliance rule: separate from AI consent)
+- [ ] Parse and store responses into SwiftData
+- [ ] Tiles populate progressively as onboarding data comes in
+- [ ] Chat history persisted across launches
+- [ ] In-app disclaimer: "Not medical advice" (per privacy-compliance rule)
+
+**Done when**: New user converses with AI, consents to data usage, app remembers goal + split + diet baseline across launches.
+
+## Phase 2: HealthKit Integration
+**Goal**: App reads Apple Watch data and displays real recovery info.
+- [ ] HealthRepository: request permissions, query all data types
+- [ ] Domain health model populated from HealthKit
+- [ ] Recovery tile shows real assessment (HRV, sleep, resting HR)
+- [ ] Calorie tile shows target adjusted by Apple Watch burn data
+- [ ] Graceful handling: missing data, denied permissions, no watch
+- [ ] Prompt sanitization: only derived metrics leave device (per privacy-compliance rule)
+
+**Done when**: Recovery and calorie tiles show real Apple Watch data. Works on physical device.
+
+## Phase 3: Daily Briefing Engine
+**Goal**: AI generates daily briefing by combining health data + split + profile.
+- [ ] BriefingRepository: orchestrates health + user + AI repositories
+- [ ] Prompt sanitization before LLM call: no PII, no raw HealthKit samples, relative dates (per privacy-compliance rule)
+- [ ] AI returns structured DailyBriefing (JSON parsed)
+- [ ] Tiles update from AI-generated briefing each morning
+- [ ] Suggestion card surfaces when AI detects anomaly
+- [ ] [Apply / Ignore] functional — Apply updates today's split and targets
+- [ ] Morning notification triggers briefing generation
+
+**Done when**: User opens app in morning, sees AI-generated assessment from last night's Watch data, can apply or ignore suggestions.
+
+## Phase 4: Conversational Intelligence
+**Goal**: AI answers training and diet questions using full user context.
+- [ ] Chat sends user context with every LLM call (profile, split, recent health — sanitized per privacy-compliance rule)
+- [ ] AI answers workout questions (volume, exercise selection, progression)
+- [ ] AI answers diet questions (macros, meal ideas, calorie adjustments)
+- [ ] AI can modify split via conversation ("Add more shoulder work")
+- [ ] Conversation history summarized for context window management (never full history to LLM)
+
+**Done when**: User has back-and-forth conversation about training, gets responses informed by their actual data.
+
+## Phase 5: Weekly Summary + Trends
+**Goal**: End-of-week review and trend tracking.
+- [ ] Historical health data storage (on-device only)
+- [ ] Weekly summary tile or expandable view
+- [ ] AI-generated weekly review (anomalies, trends, next week adjustments)
+- [ ] Progress-toward-goal tracking (estimated)
+- [ ] Data export and deletion support (per privacy-compliance rule)
+
+## Future (Post-MVP)
+- Hevy API integration for workout performance data
+- Food tracker integration (MyFitnessPal / Cronometer)
+- Photo-based goal setting with body composition estimation
+- Correlation discovery ("sleep < 6.5h → performance drops 15%")
+- Home screen widget for daily briefing
+- Apple Watch complication for recovery score

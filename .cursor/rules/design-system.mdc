@@ -1,0 +1,133 @@
+---
+description: Concrete design tokens, Liquid Glass application rules, layout specification, and component patterns.
+globs: "**/*.swift"
+alwaysApply: false
+---
+
+# Design System — Tokens & Specification
+
+## Screen Architecture
+One screen: Home. No tab bar. No navigation stack.
+
+### Layout (top to bottom)
+1. **Header** — minimal. Greeting or status line. Date. No chrome.
+2. **Tiles** — scrollable vertical stack. The dashboard.
+3. **Chat input** — fixed bottom. Always visible.
+
+Chat messages appear above input, pushing tiles up. Single continuous surface.
+
+## Typography
+
+SF Pro (system default — NOT Rounded). Precision over friendliness.
+
+| Role | Size | Weight | Usage |
+|------|------|--------|-------|
+| Hero metric | 34pt | Bold | The single most important number on a tile (recovery score, calorie target) |
+| Tile title | 13pt | Semibold, uppercase, tracking 0.5pt | Tile labels ("RECOVERY", "TODAY'S WORKOUT") |
+| Tile body | 16pt | Regular | Supporting text on tiles ("7.2h sleep, HRV 45ms") |
+| Chat body | 16pt | Regular | Chat message text |
+| Chat AI emphasis | 16pt | Semibold | Key numbers or terms in AI responses |
+| Caption | 13pt | Regular | Timestamps, secondary metadata |
+| Button label | 15pt | Semibold | [Apply] [Ignore] button text |
+
+Use `.monospacedDigit()` for all numeric displays — prevents layout jitter when numbers change.
+
+## Spacing
+
+4pt base grid. Named scale:
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| xs | 4pt | Icon-to-label gaps, tight internal spacing |
+| sm | 8pt | Within-component spacing |
+| md | 12pt | Tile internal padding between elements |
+| lg | 16pt | Tile content padding from edges |
+| xl | 20pt | Between tiles |
+| 2xl | 32pt | Section separation, page top/bottom padding |
+
+Horizontal page padding: 20pt. Consistent everywhere.
+
+## Color Strategy
+
+Use **semantic system colors** as the foundation — they adapt to dark/light mode and Liquid Glass context automatically.
+
+| Role | Dark Mode | Light Mode | Usage |
+|------|-----------|------------|-------|
+| Primary text | `.primary` | `.primary` | Headlines, hero metrics, key data |
+| Secondary text | `.secondary` | `.secondary` | Supporting info, timestamps, captions |
+| Background | Custom deep slate (see below) | `.systemBackground` | The surface behind glass |
+| Accent | Single brand color (see below) | Same | Sparingly — active states, key indicators |
+
+### Brand Accent
+One color. Used sparingly. Not on every tile — only where the user's eye needs to go.
+
+Define as a Color asset in Xcode. Candidates (pick during Phase 0a and commit):
+- Cool blue-teal (trust, technology, calm)
+- Clean blue (intelligence, data)
+
+Avoid: green (too "health app"), red/orange (too alarming outside recovery states), purple (too generic glass-demo).
+
+### Recovery Status Colors
+These are the ONLY decorative colors in the app:
+- Good: system green (`.green`) — muted, not neon
+- Moderate: system yellow/amber (`.yellow`)
+- Low: system red (`.red`)
+
+Used as small indicators (dot, bar, tint) — never as large backgrounds.
+
+### Dark Mode Background
+NOT pure black. A deep, slightly cool-shifted slate that gives Liquid Glass something to refract:
+- Aim for a subtle depth — not flat black, not a gradient show
+- The background should feel like a surface, not a void
+- Test: glass tiles should show visible refraction/depth against it
+
+## Liquid Glass Application
+
+### Where to use glass
+- **Tile containers** — `.glassEffect(.regular)` for the primary surface treatment
+- **Chat input bar** — glass blends with the bottom edge
+- **Suggestion card buttons** — `.buttonStyle(.glass)` for [Ignore], `.buttonStyle(.glassProminent)` for [Apply]
+
+### Where NOT to use glass
+- **Chat bubbles** — user messages are opaque (tinted solid), AI messages use very subtle glass or a flat tinted surface. Don't make every element glass.
+- **Hero metrics text** — numbers must be crisp and readable, not fighting glass distortion
+- **Recovery status indicators** — these need solid, semantic color, not glass
+- **The background itself** — the background is what glass refracts. It's not glass.
+
+### Glass grouping
+Wrap the tile stack in `GlassEffectContainer` for performance. Don't nest glass inside glass.
+
+### Restraint principle
+Glass is the platform's design language, not our brand identity. Use it for surface and containment. The app's identity comes from typography, data hierarchy, and the single-accent color — not from how many glass effects are stacked.
+
+## Component Specifications
+
+### Tiles
+- Glass container with `lg` (16pt) internal padding
+- Tile title: uppercase, small, secondary color — top of tile
+- Hero metric: large bold number — dominant element
+- Supporting text: regular weight, secondary color — below metric
+- Corner radius: 20pt, `.continuous` style
+- Between tiles: `xl` (20pt) spacing
+
+### Suggestion Card
+- Visually distinct from regular tiles — could use accent tint or a subtle border highlight
+- Description text: what's changing and why, referencing specific data
+- Two buttons side by side: [Apply] prominent glass, [Ignore] regular glass
+- Only appears when AI has an actionable suggestion
+
+### Chat Bubbles
+- User messages: solid tinted background (accent color at low opacity), trailing aligned
+- AI messages: flat surface (very subtle tint, no glass), leading aligned
+- Max width: ~80% of screen width
+- Corner radius: 18pt, `.continuous`
+- AI messages can contain inline suggestion cards
+
+### Chat Input Bar
+- Glass background
+- Single-line text field, expanding to multiline as needed
+- Send button: SF Symbol, accent color when text is present, secondary when empty
+- Safe area respected — sits above home indicator
+
+## Onboarding
+No separate screen. First launch shows empty/placeholder tiles. Chat begins with AI greeting. Tiles fill progressively as onboarding conversation progresses. HealthKit permission requested contextually mid-conversation.

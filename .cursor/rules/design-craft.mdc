@@ -1,0 +1,61 @@
+---
+description: Design behavior constraints — how the AI should approach visual design decisions. Prevents generic output.
+globs: "**/*.swift"
+alwaysApply: false
+---
+
+# Design Craft — Behavior Constraints
+
+Adapted from interface-design (Dammyjay93), cursor-designer (Spencer Goldade), and Emil Kowalski's design engineering principles.
+
+## Before Building Any Visual Component
+
+### 1. State intent before writing code
+Before generating ANY view, explicitly state:
+- What this component communicates to the user
+- What design tokens apply (spacing, typography, color from design-system)
+- How it relates to the overall hierarchy on the home screen
+- What makes it distinct from other components
+
+### 2. Check existing patterns first
+Before creating a new visual treatment, check if an established pattern already exists in the codebase. Reuse. Consistency beats novelty.
+
+### 3. Never invent ad-hoc values
+- No magic numbers for padding, font sizes, or corner radii
+- Use the spacing scale (xs/sm/md/lg/xl/2xl) from design-system
+- Use the typography scale from design-system
+- If a new value is genuinely needed, name it, justify it, and add it to the system
+
+## What NOT to Do
+
+- **Do not auto-generate random gradients, color palettes, or shadow values.** Every color must come from the design system or be explicitly proposed and approved.
+- **Do not add glassmorphism for decoration.** Glass is a containment surface for tiles and input. It is not a decorative overlay. Reference design-system for exactly where glass goes.
+- **Do not make elements visually identical.** Tiles should be related (same glass treatment, same spacing) but distinct through content hierarchy — not through adding random visual flair to differentiate.
+- **Do not use animations for decoration.** Animations serve function: keyboard transitions, chat message appearance, tile state changes. No bouncing, pulsing, or attention-grabbing motion.
+- **Do not sacrifice readability for aesthetics.** Hero metrics must be instantly scannable. If a glass effect makes text harder to read, the glass is wrong — not the text.
+
+## Hierarchy Verification
+
+After building any screen or component, verify:
+- [ ] One clear focal point — the most important element is the largest/boldest
+- [ ] Maximum 2-3 text sizes per component — more indicates muddled hierarchy
+- [ ] Spacing follows the token scale — no improvised values
+- [ ] Related items are visually grouped — unrelated items are clearly separated
+- [ ] Secondary information is actually secondary — smaller, lighter, less prominent
+- [ ] Touch targets are at least 44pt — all interactive elements are easily tappable
+- [ ] The component reads correctly without color — hierarchy works in grayscale
+
+## Animation Principles
+
+When animation IS appropriate:
+- Chat messages appearing: subtle vertical slide + opacity, 200ms, ease-out
+- Tile content updating: crossfade, 150ms
+- Suggestion card appearing: slide from top of tile area, 250ms, ease-out
+- Keyboard transitions: follow system timing
+
+Easing: always ease-out for entering elements (instant response, graceful settle). Never ease-in for UI animations — it feels sluggish.
+
+Duration: UI animations under 300ms. If the user will see it 50+ times a day, make it faster or remove it.
+
+## Progressive Disclosure
+Don't show everything at once. The home screen has tiles (glanceable) and chat (detailed). Tiles are the summary. Chat is where depth lives. A tile should never try to be a full screen of information.
